@@ -5,64 +5,396 @@
   "role": "Helping businesses grow through intelligent software",
   "subtitle": "Full-stack engineer · CTO & Founder of CodVise",
   "location": "Lahore, Pakistan",
-
   "avatar": {
     "path": "avatar.png",
     "grid": 64,
     "ink": "dark",
     "flipInDark": true
   },
-
+  "intro": "Full-stack across server, web and mobile, with most of my time on payments, accounting logic, search and integrations.",
   "about": [
-    { "message": "feat: building Itr, an ad-free Qur'an player", "date": "now" },
-    { "message": "feat: launch Saiyaara Travels booking platform", "date": "Apr 2026" },
-    { "message": "feat: found CodVise, a software studio", "date": "Oct 2025" },
-    { "message": "feat: join Coduko as a software engineer", "date": "Nov 2023" },
-    { "message": "init: start out as a React Native intern", "date": "Sep 2023" }
+    {
+      "message": "feat: building Itr, an ad-free Qur'an player",
+      "date": "now"
+    },
+    {
+      "message": "feat: launch Saiyaara Travels booking platform",
+      "date": "Apr 2026"
+    },
+    {
+      "message": "feat: found CodVise, a software studio",
+      "date": "Oct 2025"
+    },
+    {
+      "message": "feat: join Coduko as a software engineer",
+      "date": "Nov 2023"
+    },
+    {
+      "message": "init: start out as a React Native intern",
+      "date": "Sep 2023"
+    }
   ],
-
+  "currently": [
+    {
+      "company": "CodVise",
+      "role": "CTO & Founder",
+      "logo": "../logos/codvise.png",
+      "href": "https://codvise.com"
+    },
+    {
+      "company": "Saiyaara Travels",
+      "role": "Founder & CEO",
+      "logo": "../logos/saiyaara.png",
+      "href": "https://saiyaara.pk"
+    },
+    {
+      "company": "CMPAutomate",
+      "role": "Lead Software Engineer",
+      "logo": "../logos/cmpautomate.png",
+      "href": "https://cmpautomate.com"
+    },
+    {
+      "company": "AutoPlace",
+      "role": "Senior Software Engineer",
+      "logo": "../logos/autoplace.png",
+      "href": "https://autoplace.al"
+    }
+  ],
+  "featuredNote": "Most product code is private, so cards link to the live product",
+  "featured": [
+    {
+      "name": "Itr",
+      "category": "MOBILE APP · iOS & ANDROID",
+      "status": [
+        "Pre-release",
+        "Private repo"
+      ],
+      "description": "Ad-free Qur'an recitation player built on the Quran Foundation API: 13 reciters, every surah, translations and offline listening.",
+      "points": [
+        "Ayah-by-ayah sync highlights the verse being recited, with tap-to-jump and verse looping",
+        "Bundled catalogue for instant offline search, background audio, encrypted storage"
+      ],
+      "tags": [
+        "React Native",
+        "Expo",
+        "Zustand",
+        "MMKV"
+      ]
+    },
+    {
+      "name": "AutoPlace",
+      "category": "MARKETPLACE · API, WEB, iOS & ANDROID",
+      "status": [
+        "Live"
+      ],
+      "site": "autoplace.al",
+      "href": "https://autoplace.al",
+      "description": "Car classifieds marketplace for the Albanian market with dealer showrooms, subscriptions, listing promotion and real-time chat.",
+      "points": [
+        "Weighted listing ranking with anti-gaming penalties; full-text search over 41k vehicle records",
+        "Stripe plus a local card gateway, Google & Apple sign-in, push notifications"
+      ],
+      "tags": [
+        "NestJS",
+        "PostgreSQL",
+        "React",
+        "Expo",
+        "AWS"
+      ]
+    },
+    {
+      "name": "DirtConnect",
+      "category": "MARKETPLACE · iOS & ANDROID",
+      "status": [
+        "Live"
+      ],
+      "site": "App Store · Google Play",
+      "href": "https://apps.apple.com/au/app/dirtconnect/id6757248872",
+      "description": "Construction-materials marketplace that connects contractors, site managers and suppliers in Australia to exchange fill and excess dirt on a live map.",
+      "points": [
+        "Map of import, export and commercial sites with radius search (5-50 km) and material filters",
+        "Personal and business accounts with teams, photo listings, push alerts for nearby sites"
+      ],
+      "tags": [
+        "Flutter",
+        "Dart",
+        "Firebase"
+      ]
+    },
+    {
+      "name": "Saiyaara Travels",
+      "category": "BOOKING PLATFORM · WEB & BACK OFFICE",
+      "status": [
+        "Live"
+      ],
+      "site": "saiyaara.pk",
+      "href": "https://saiyaara.pk",
+      "description": "Tour booking site for a Pakistani travel company, backed by a system that runs tours, bookings, coach seat maps, payments, refunds, vendors and reports.",
+      "points": [
+        "Concurrency-safe seat holds and refund locks",
+        "Generated PDF itineraries and Excel report exports"
+      ],
+      "tags": [
+        "NestJS",
+        "Prisma",
+        "PostgreSQL",
+        "Next.js"
+      ]
+    },
+    {
+      "name": "Trading-company ERP",
+      "category": "ERP · FINANCE & OPERATIONS",
+      "status": [
+        "In production",
+        "Private repo"
+      ],
+      "description": "Buy-to-order ERP covering quotes, purchasing, invoices and credit notes, banking, payroll and a double-entry general ledger.",
+      "points": [
+        "Multi-currency journals with realised FX gain/loss, reversals and period close",
+        "Bank reconciliation rules, Peppol UBL e-invoicing, signed webhook integrations"
+      ],
+      "tags": [
+        "Next.js",
+        "Prisma",
+        "PostgreSQL",
+        "Playwright"
+      ]
+    },
+    {
+      "name": "CMPAutomate",
+      "category": "B2B E-COMMERCE · WEB",
+      "status": [
+        "Live"
+      ],
+      "site": "cmpautomate.com",
+      "href": "https://cmpautomate.com",
+      "description": "SEO-first storefront for ~70k industrial-automation parts with RFQ, repair and surplus-buying flows, plus an Arabic storefront.",
+      "points": [
+        "Meilisearch part search with a shared part-number normaliser",
+        "Redis/BullMQ workers for imports, images and SEO audits"
+      ],
+      "tags": [
+        "Next.js",
+        "NestJS",
+        "Meilisearch",
+        "Redis"
+      ]
+    }
+  ],
+  "moreProjects": [
+    {
+      "name": "SalatTrails",
+      "status": "Open source",
+      "href": "https://github.com/usmanisofficial/salattrails",
+      "description": "Expo app for logging the mosques you've prayed at on a map, following friends and checking prayer times"
+    },
+    {
+      "name": "BoardVise",
+      "description": "AI question bank and test-paper generator that rejects any AI question whose answer isn't quoted verbatim from the source chapter"
+    },
+    {
+      "name": "School management platform",
+      "status": "In development",
+      "description": "Multi-tenant NestJS + Next.js system with PostgreSQL row-level security, background jobs and MFA"
+    },
+    {
+      "name": "Stripe wallet gateway",
+      "description": "WordPress plugin adding Apple Pay and Google Pay to WP Travel Engine, including deposit payments"
+    }
+  ],
+  "experience": [
+    {
+      "role": "CTO & Founder",
+      "company": "CodVise",
+      "period": "Oct 2025 - Present",
+      "current": true
+    },
+    {
+      "role": "Founder & CEO",
+      "company": "Saiyaara Travels",
+      "period": "Apr 2026 - Present",
+      "current": true
+    },
+    {
+      "role": "Lead Software Engineer",
+      "company": "CMPAutomate",
+      "period": "Present",
+      "current": true
+    },
+    {
+      "role": "Senior Software Engineer",
+      "company": "AutoPlace",
+      "period": "Present",
+      "current": true
+    },
+    {
+      "role": "Senior Software Engineer",
+      "company": "DirtConnect · Australia",
+      "period": "Previously"
+    },
+    {
+      "role": "Software Engineer",
+      "company": "Coduko",
+      "period": "Nov 2023 - Oct 2025"
+    }
+  ],
+  "education": "FAST-NUCES",
   "stack": [
-    { "name": "TypeScript", "icon": "typescript" },
-    { "name": "JavaScript", "icon": "javascript" },
-    { "name": "React", "icon": "react" },
-    { "name": "Next.js", "icon": "nextdotjs" },
-    { "name": "React Native", "icon": "react" },
-    { "name": "Expo", "icon": "expo" },
-    { "name": "Flutter", "icon": "flutter" },
-    { "name": "Dart", "icon": "dart" },
-    { "name": "NestJS", "icon": "nestjs" },
-    { "name": "Node.js", "icon": "nodedotjs" },
-    { "name": "PostgreSQL", "icon": "postgresql" },
-    { "name": "Prisma", "icon": "prisma" },
-    { "name": "Redis", "icon": "redis" },
-    { "name": "Meilisearch", "icon": "meilisearch" },
-    { "name": "Docker", "icon": "docker" },
-    { "name": "AWS", "icon": "aws" }
+    {
+      "name": "TypeScript",
+      "icon": "typescript"
+    },
+    {
+      "name": "JavaScript",
+      "icon": "javascript"
+    },
+    {
+      "name": "React",
+      "icon": "react"
+    },
+    {
+      "name": "Next.js",
+      "icon": "nextdotjs"
+    },
+    {
+      "name": "React Native",
+      "icon": "react"
+    },
+    {
+      "name": "Expo",
+      "icon": "expo"
+    },
+    {
+      "name": "Flutter",
+      "icon": "flutter"
+    },
+    {
+      "name": "Dart",
+      "icon": "dart"
+    },
+    {
+      "name": "NestJS",
+      "icon": "nestjs"
+    },
+    {
+      "name": "Node.js",
+      "icon": "nodedotjs"
+    },
+    {
+      "name": "PostgreSQL",
+      "icon": "postgresql"
+    },
+    {
+      "name": "Prisma",
+      "icon": "prisma"
+    },
+    {
+      "name": "Redis",
+      "icon": "redis"
+    },
+    {
+      "name": "Meilisearch",
+      "icon": "meilisearch"
+    },
+    {
+      "name": "Docker",
+      "icon": "docker"
+    },
+    {
+      "name": "AWS",
+      "icon": "aws"
+    }
   ],
-
+  "stackAlso": "Cloudflare · Firebase · Laravel · PHP · Python · MongoDB · Express · BullMQ · Stripe · Socket.IO · Sentry · Vitest · Playwright",
   "ignoreLanguages": [],
-
-  "links": [
-    { "label": "Email", "handle": "usman@codvise.com", "href": "mailto:usman@codvise.com", "icon": "email" },
-    { "label": "LinkedIn", "handle": "in/usmanisofficial", "href": "https://linkedin.com/in/usmanisofficial", "icon": "linkedin" },
-    { "label": "X", "handle": "@usmanisofficial", "href": "https://x.com/usmanisofficial", "icon": "x" },
-    { "label": "Website", "handle": "codvise.com", "href": "https://codvise.com", "icon": "website" }
+  "focus": [
+    {
+      "title": "Correct money logic",
+      "text": "Double-entry ledgers, multi-currency settlement, bank reconciliation and payment flows that stay consistent when things go wrong.",
+      "seenIn": "Trading-company ERP · AutoPlace"
+    },
+    {
+      "title": "SaaS architecture",
+      "text": "Multi-tenant data isolation, role-based access, background workers and schemas designed to hold up as products grow.",
+      "seenIn": "School management platform · CMPAutomate"
+    },
+    {
+      "title": "Integrations",
+      "text": "Payment gateways, bank statement imports, e-invoicing, social sign-in and signed webhooks between systems.",
+      "seenIn": "AutoPlace · Trading-company ERP · DirtConnect"
+    },
+    {
+      "title": "Mobile apps",
+      "text": "Cross-platform iOS and Android apps with offline-first data, maps, background audio and over-the-air updates.",
+      "seenIn": "Itr · DirtConnect · SalatTrails"
+    }
   ],
-
+  "contactNote": "Building a product, need an engineering lead, or want to talk shop? I'd like to hear from you.",
+  "links": [
+    {
+      "label": "CodVise",
+      "handle": "usman@codvise.com",
+      "href": "mailto:usman@codvise.com",
+      "icon": "email"
+    },
+    {
+      "label": "Saiyaara Travels",
+      "handle": "usman@saiyaara.pk",
+      "href": "mailto:usman@saiyaara.pk",
+      "icon": "email"
+    },
+    {
+      "label": "CMPAutomate",
+      "handle": "usman@cmpautomate.com",
+      "href": "mailto:usman@cmpautomate.com",
+      "icon": "email"
+    },
+    {
+      "label": "Website",
+      "handle": "codvise.com",
+      "href": "https://codvise.com",
+      "icon": "website"
+    },
+    {
+      "label": "LinkedIn",
+      "handle": "in/usmanisofficial",
+      "href": "https://linkedin.com/in/usmanisofficial",
+      "icon": "linkedin"
+    },
+    {
+      "label": "X",
+      "handle": "@usmanisofficial",
+      "href": "https://x.com/usmanisofficial",
+      "icon": "x"
+    }
+  ],
+  "footerNote": "Based in Lahore, Pakistan · working with teams in Australia, the UAE and Albania",
   "theme": {
     "light": {
       "bg": "#F7FAFF",
       "border": "#D3E0F1",
       "text": "#0B1B2E",
       "muted": "#566A82",
-      "squares": ["#E3ECF7", "#B5D2F9", "#6CA6F4", "#1B7CF0", "#0A4C9E"]
+      "squares": [
+        "#E3ECF7",
+        "#B5D2F9",
+        "#6CA6F4",
+        "#1B7CF0",
+        "#0A4C9E"
+      ]
     },
     "dark": {
       "bg": "#0A111C",
       "border": "#1D2A3C",
       "text": "#EAF2FC",
       "muted": "#8D9DB2",
-      "squares": ["#131E2D", "#0F3769", "#1558AE", "#1B7CF0", "#62A8FF"]
+      "squares": [
+        "#131E2D",
+        "#0F3769",
+        "#1558AE",
+        "#1B7CF0",
+        "#62A8FF"
+      ]
     }
   }
 }

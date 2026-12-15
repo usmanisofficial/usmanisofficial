@@ -158,6 +158,7 @@ async function fontCss(svg) {
 }
 
 const written = new Set();
+const titles = new Map();
 
 async function card({ name, w, h, mode, title, body, period = 12, sample = false }) {
   const th = theme(mode);
@@ -181,6 +182,7 @@ async function card({ name, w, h, mode, title, body, period = 12, sample = false
     `<rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="16" fill="${th.bg}" stroke="${th.border}"/>` +
     content +
     `</svg>\n`;
+  titles.set(name, title);
   const file = `${name}-${mode}.svg`;
   await writeFile(join(CARDS_DIR, file), svg);
   written.add(file);
@@ -438,8 +440,10 @@ async function stack(mode) {
   const th_ = 124;
   const top = 78;
   const rows = Math.ceil(tools.length / perRow);
-  const H = top + rows * th_ + (rows - 1) * gap + 40;
+  const also = config.stackAlso ? wrap(`Also: ${config.stackAlso}`, 17, W - pad * 2) : [];
+  const H = top + rows * th_ + (rows - 1) * gap + 40 + also.length * 25 + (also.length ? 8 : 0);
   let s = text(pad, 50, 'Stack', { size: 22, fill: th.text, weight: 700 });
+  also.forEach((l, k) => (s += text(pad, top + rows * th_ + (rows - 1) * gap + 38 + k * 25, l, { size: 17, fill: th.muted, cls: `f ${D(2 + k * 0.1)}` })));
   s += text(W - pad, 50, `${tools.length} tools`, { size: 16, fill: th.muted, anchor: 'end' });
   tools.forEach((tool, i) => {
     const x = pad + (i % perRow) * (tw + gap);
@@ -453,7 +457,7 @@ async function stack(mode) {
       text(x + tw / 2, y + 100, tool.name, { size: 15, fill: th.text, anchor: 'middle' }) +
       `</g>`;
   });
-  await card({ name: 'stack', w: W, h: H, mode, title: `Stack: ${tools.map((t) => t.name).join(', ')}.`, body: s });
+  await card({ name: 'stack', w: W, h: H, mode, title: `Stack: ${tools.map((t) => t.name).join(', ')}.${config.stackAlso ? ` Also: ${config.stackAlso.replace(/ · /g, ', ')}.` : ''}`, body: s });
 }
 
 /* ---------- 4. stats ---------- */
@@ -642,25 +646,286 @@ async function streak(mode, data) {
   });
 }
 
-/* ---------- 8. links ---------- */
+/* ---------- shared bits for the content cards ---------- */
+
+// Word-wraps text to a width, using the monospace advance to measure.
+function wrap(s, size, max) {
+  const per = Math.max(8, Math.floor(max / (size * CHAR)));
+  const out = [];
+  let line = '';
+  for (const word of String(s).split(/\s+/)) {
+    const next = line ? `${line} ${word}` : word;
+    if (next.length > per && line) {
+      out.push(line);
+      line = word;
+    } else line = next;
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+// A small cluster of squares, as a section marker.
+function cluster(x, y, seed, th, delay = 0, n = 3, size = 12, gap = 4) {
+  const rand = seeded(seed);
+  let s = '';
+  for (let i = 0; i < n * n; i++) {
+    const lvl = 1 + Math.floor(rand() * 4);
+    s += `<rect x="${x + (i % n) * (size + gap)}" y="${y + Math.floor(i / n) * (size + gap)}" width="${size}" height="${size}" rx="2.5" fill="${th.squares[lvl]}" class="p ${D(delay + i * 0.06)}"/>`;
+  }
+  return s;
+}
+
+const accentText = (th) => th.squares[4];
+
+function statusColor(label, th) {
+  const l = label.toLowerCase();
+  if (l.includes('private')) return th.muted;
+  if (l.includes('pre-release') || l.includes('development')) return th.squares[2];
+  return th.squares[3];
+}
+
+// A rounded pill with a coloured square and a label. Returns [svg, width].
+function pill(x, y, label, th, { color, textColor, delay = 0, anchorEnd = false } = {}) {
+  const w = r1(textWidth(label, 13) + 40);
+  const px = anchorEnd ? x - w : x;
+  return [
+    `<g class="p ${D(delay)}"><rect x="${r1(px)}" y="${y}" width="${w}" height="28" rx="7" fill="${th.bg}" stroke="${th.border}"/>` +
+      `<rect x="${r1(px + 13)}" y="${y + 9}" width="10" height="10" rx="2.5" fill="${color ?? statusColor(label, th)}"/>` +
+      text(px + 31, y + 18.5, label, { size: 13, fill: textColor ?? th.text }) +
+      `</g>`,
+    w
+  ];
+}
+
+// Brand colour for a tool name, from simple-icons, if it reads on the card.
+const BRANDS = new Map(
+  Object.values(simpleIcons)
+    .filter((i) => i && i.title && i.hex)
+    .map((i) => [i.title.toLowerCase(), `#${i.hex}`])
+);
+const ALIAS = { 'react native': 'react' };
+function tagColor(name, th) {
+  const hex = BRANDS.get(ALIAS[name.toLowerCase()] ?? name.toLowerCase());
+  return hex && contrast(hex, th.squares[0]) >= 2 ? hex : th.squares[3];
+}
+
+/* ---------- section headings ---------- */
+
+async function heading(mode, name, title, note = '') {
+  const th = theme(mode);
+  const W = 1280;
+  const tw = textWidth(title, 28);
+  const nw = textWidth(note, 18);
+  const stacked = note && 104 + tw + 40 + nw > W - 40;
+  const H = stacked ? 124 : 104;
+  let s = cluster(40, stacked ? 38 : 28, `heading:${title}`, th);
+  if (stacked) {
+    s += text(104, 58, title, { size: 28, fill: th.text, weight: 700, cls: `f ${D(0.3)}` });
+    wrap(note, 18, W - 144).slice(0, 2).forEach((l, i) => {
+      s += text(104, 92 + i * 24, l, { size: 18, fill: th.muted, cls: `f ${D(0.5 + i * 0.1)}` });
+    });
+  } else {
+    s += text(104, 63, title, { size: 28, fill: th.text, weight: 700, cls: `f ${D(0.3)}` });
+    if (note) s += text(W - 40, 61, note, { size: 18, fill: th.muted, anchor: 'end', cls: `f ${D(0.5)}` });
+  }
+  await card({ name, w: W, h: H, mode, title: note ? `${title}. ${note}.` : title, body: s });
+}
+
+/* ---------- currently ---------- */
+
+const logoCache = new Map();
+async function logoData(path) {
+  if (!logoCache.has(path)) {
+    const png = await sharp(join(DIR, path)).resize(128, 128).png().toBuffer();
+    logoCache.set(path, `data:image/png;base64,${png.toString('base64')}`);
+  }
+  return logoCache.get(path);
+}
+
+async function current(mode, item, i) {
+  const th = theme(mode);
+  const W = 300;
+  const H = 216;
+  fit(item.company, 21, W - 24, 'currently');
+  fit(item.role, 16, W - 24, 'currently');
+  let s = `<g class="p ${D(0.2 + i * 0.15)}"><image x="118" y="28" width="64" height="64" href="${await logoData(item.logo)}"/></g>`;
+  s += text(W / 2, 130, item.company, { size: 21, fill: th.text, weight: 700, anchor: 'middle', cls: `f ${D(0.45 + i * 0.15)}` });
+  s += text(W / 2, 158, item.role, { size: 16, fill: th.muted, anchor: 'middle', cls: `f ${D(0.55 + i * 0.15)}` });
+  const rand = seeded(`current:${item.company}`);
+  for (let k = 0; k < 8; k++) {
+    s += `<rect x="${W / 2 - 63 + k * 16}" y="180" width="12" height="12" rx="2.5" fill="${th.squares[1 + Math.floor(rand() * 4)]}" class="p ${D(0.8 + i * 0.15 + k * 0.05)}"/>`;
+  }
+  await card({ name: `current-${i + 1}`, w: W, h: H, mode, title: `${item.company}: ${item.role}`, body: s });
+}
+
+/* ---------- featured work ---------- */
+
+function projectLayout(p, W) {
+  const desc = wrap(p.description, 18, W - 72);
+  const points = p.points.map((t) => wrap(t, 16, W - 72 - 24));
+  const descTop = 184;
+  const pointsTop = descTop + (desc.length - 1) * 27 + 42;
+  const pointLines = points.reduce((a, l) => a + l.length, 0);
+  const pointsEnd = pointsTop + (pointLines - 1) * 24 + (points.length - 1) * 10;
+  return { desc, points, descTop, pointsTop, height: pointsEnd + 30 + 32 + 34 };
+}
+
+async function project(mode, p, i, H) {
+  const th = theme(mode);
+  const W = 630;
+  const L = projectLayout(p, W);
+  fit(p.name, 32, W - 72 - 90, 'featured');
+  let s = text(36, 48, p.category, { size: 14, fill: th.muted, weight: 700, cls: `f ${D(0.1)}` });
+  s += cluster(W - 36 - 4 * 10 - 3 * 4 + 4, 30, `project:${p.name}`, th, 0.1, 4, 7, 3);
+  s += text(36, 96, p.name, { size: 32, fill: th.text, weight: 700, cls: `f ${D(0.2)}` });
+  let x = 36;
+  const pills = [...(p.status ?? []).map((l) => [l, {}]), ...(p.site ? [[p.site, { color: th.squares[3], textColor: accentText(th) }]] : [])];
+  pills.forEach(([label, o], k) => {
+    const [svg, w] = pill(x, 116, label, th, { ...o, delay: 0.4 + k * 0.12 });
+    s += svg;
+    x += w + 8;
+  });
+  L.desc.forEach((l, k) => {
+    s += text(36, L.descTop + k * 27, l, { size: 18, fill: th.text, cls: `f ${D(0.6 + k * 0.08)}` });
+  });
+  let y = L.pointsTop;
+  L.points.forEach((pl, k) => {
+    s += `<rect x="36" y="${y - 11}" width="10" height="10" rx="2" fill="${th.squares[3]}" class="p ${D(1 + k * 0.2)}"/>`;
+    pl.forEach((l, m) => {
+      s += text(60, y + m * 24, l, { size: 16, fill: th.muted, cls: `f ${D(1.05 + k * 0.2 + m * 0.06)}` });
+    });
+    y += pl.length * 24 + 10;
+  });
+  let tx = 36;
+  const ty = H - 34 - 32;
+  p.tags.forEach((t, k) => {
+    const w = r1(textWidth(t, 14) + 40);
+    if (tx + w > W - 36) warnings.push(`too many tags on the ${p.name} card`);
+    s +=
+      `<g class="fl ${D(1.5 + k * 0.1)}"><rect x="${tx}" y="${ty}" width="${w}" height="32" rx="7" fill="${th.squares[0]}"/>` +
+      `<rect x="${tx + 13}" y="${ty + 11}" width="10" height="10" rx="2.5" fill="${tagColor(t, th)}"/>` +
+      text(tx + 31, ty + 21, t, { size: 14, fill: th.text }) +
+      `</g>`;
+    tx = r1(tx + w + 8);
+  });
+  await card({
+    name: `project-${i + 1}`,
+    w: W,
+    h: H,
+    mode,
+    title: `${p.name} (${p.category.toLowerCase()}${p.status ? `, ${p.status.join(', ').toLowerCase()}` : ''}): ${p.description} ${p.points.join('. ')}. Built with ${p.tags.join(', ')}.`,
+    body: s
+  });
+}
+
+/* ---------- more projects ---------- */
+
+async function smallProject(mode, p, i, H) {
+  const th = theme(mode);
+  const W = 630;
+  let s = `<rect x="36" y="38" width="16" height="16" rx="3.5" fill="${th.squares[3]}" class="p ${D(0.2 + i * 0.1)}"/>`;
+  s += text(64, 54, p.name, { size: 22, fill: th.text, weight: 700, cls: `f ${D(0.3 + i * 0.1)}` });
+  if (p.status) {
+    if (28 + textWidth(p.name, 22) + 16 + textWidth(p.status, 13) + 40 > W - 72) warnings.push(`"${p.name}" and its status don't fit on one line of the more projects card`);
+    s += pill(W - 36, 31, p.status, th, { delay: 0.5 + i * 0.1, anchorEnd: true })[0];
+  }
+  wrap(p.description, 17, W - 72).forEach((l, k) => {
+    s += text(36, 98 + k * 25, l, { size: 17, fill: th.muted, cls: `f ${D(0.5 + i * 0.1 + k * 0.08)}` });
+  });
+  await card({ name: `more-${i + 1}`, w: W, h: H, mode, title: `${p.name}${p.status ? ` (${p.status.toLowerCase()})` : ''}: ${p.description}.`, body: s });
+}
+
+/* ---------- experience ---------- */
+
+async function experience(mode) {
+  const th = theme(mode);
+  const W = 1280;
+  const rows = config.experience;
+  const top = 108;
+  const gap = 48;
+  const H = top + (rows.length - 1) * gap + 52;
+  let s = text(40, 50, 'Experience', { size: 22, fill: th.text, weight: 700 });
+  if (config.education) s += text(W - 40, 50, `Education: ${config.education}`, { size: 15, fill: th.muted, anchor: 'end' });
+  const gx = 50;
+  s += `<rect x="${gx - 1.5}" y="${top - 6}" width="3" height="${(rows.length - 1) * gap}" fill="${th.squares[2]}" class="ln"/>`;
+  rows.forEach((r, i) => {
+    const y = top + i * gap;
+    fit(r.role, 19, 420, 'experience');
+    s += r.current
+      ? `<rect x="${gx - 8}" y="${y - 14}" width="16" height="16" rx="3.5" fill="${th.squares[3]}" class="p ${D(i * 0.3)}"/>`
+      : `<rect x="${gx - 7}" y="${y - 13}" width="14" height="14" rx="3" fill="${th.bg}" stroke="${th.squares[2]}" stroke-width="2" class="p ${D(i * 0.3)}"/>`;
+    s += text(84, y, r.role, { size: 19, fill: th.text, weight: 700, cls: `f ${D(i * 0.3 + 0.08)}` });
+    s += text(540, y, r.company, { size: 18, fill: r.current ? accentText(th) : th.text, cls: `f ${D(i * 0.3 + 0.14)}` });
+    s += text(W - 40, y, r.period, { size: 16, fill: th.muted, anchor: 'end', cls: `f ${D(i * 0.3 + 0.2)}` });
+  });
+  await card({
+    name: 'experience',
+    w: W,
+    h: H,
+    mode,
+    title: `Experience: ${rows.map((r) => `${r.role}, ${r.company} (${r.period})`).join('; ')}.${config.education ? ` Education: ${config.education}.` : ''}`,
+    body: s
+  });
+}
+
+/* ---------- focus ---------- */
+
+async function focus(mode) {
+  const th = theme(mode);
+  const W = 1280;
+  const items = config.focus.slice(0, 4);
+  const intro = config.intro ? wrap(config.intro, 18, W - 80) : [];
+  const tilesTop = 80 + intro.length * 26 + 12;
+  const tw = (W - 80 - 20) / 2;
+  const descs = items.map((f) => wrap(f.text, 17, tw - 48));
+  const maxLines = Math.max(...descs.map((d) => d.length));
+  const tH = 98 + (maxLines - 1) * 25 + 56;
+  const H = tilesTop + 2 * tH + 20 + 40;
+  let s = text(40, 50, 'What I focus on', { size: 22, fill: th.text, weight: 700 });
+  intro.forEach((l, k) => (s += text(40, 86 + k * 26, l, { size: 18, fill: th.muted })));
+  items.forEach((f, i) => {
+    const x = r1(40 + (i % 2) * (tw + 20));
+    const y = tilesTop + Math.floor(i / 2) * (tH + 20);
+    const d = 0.2 + i * 0.25;
+    const num = String(i + 1).padStart(2, '0');
+    s += `<rect x="${x}" y="${y}" width="${r1(tw)}" height="${tH}" rx="14" fill="${th.squares[0]}" class="f ${D(d)}"/>`;
+    s += `<g class="p ${D(d + 0.1)}"><rect x="${x + 24}" y="${y + 24}" width="40" height="40" rx="8" fill="${th.squares[3]}"/>${text(x + 44, y + 49.5, num, { size: 15, fill: '#FFFFFF', weight: 700, anchor: 'middle' })}</g>`;
+    s += text(x + 82, y + 51, f.title, { size: 20, fill: th.text, weight: 700, cls: `f ${D(d + 0.15)}` });
+    descs[i].forEach((l, k) => {
+      s += text(x + 24, y + 98 + k * 25, l, { size: 17, fill: th.text, cls: `f ${D(d + 0.2 + k * 0.06)}` });
+    });
+    s += text(x + 24, y + tH - 24, 'SEEN IN', { size: 13, fill: th.muted, weight: 700, cls: `f ${D(d + 0.4)}` });
+    s += text(x + 24 + textWidth('SEEN IN ', 13) + 6, y + tH - 24, f.seenIn, { size: 15, fill: accentText(th), cls: `f ${D(d + 0.4)}` });
+  });
+  await card({
+    name: 'focus',
+    w: W,
+    h: H,
+    mode,
+    title: `What I focus on. ${config.intro ?? ''} ${items.map((f, i) => `${i + 1}. ${f.title}: ${f.text} Seen in ${f.seenIn}.`).join(' ')}`,
+    body: s
+  });
+}
+
+/* ---------- links ---------- */
 
 async function link(mode, item, i) {
   const th = theme(mode);
-  const W = 300;
+  const W = 400;
   const H = 100;
-  fit(item.label, 21, W - 112, 'link');
-  fit(item.handle, 14, W - 112, 'link');
+  fit(item.label, 22, W - 112, 'link');
+  fit(item.handle, 16, W - 112, 'link');
   const on = th.mode === 'dark' ? th.bg : '#FFFFFF';
   let s =
-    `<g class="p ${D(0.2 + i * 0.15)}"><rect x="20" y="20" width="60" height="60" rx="12" fill="${th.squares[3]}"/>` +
+    `<g class="p ${D(0.2 + i * 0.12)}"><rect x="20" y="20" width="60" height="60" rx="12" fill="${th.squares[3]}"/>` +
     icon(item.icon, 33, 33, 34, on) +
     `</g>`;
-  s += text(98, 47, item.label, { size: 21, fill: th.text, weight: 700, cls: `f ${D(0.4 + i * 0.15)}` });
-  s += text(98, 73, item.handle, { size: 14, fill: th.muted, cls: `f ${D(0.5 + i * 0.15)}` });
+  s += text(98, 47, item.label, { size: 22, fill: th.text, weight: 700, cls: `f ${D(0.4 + i * 0.12)}` });
+  s += text(98, 75, item.handle, { size: 16, fill: th.muted, cls: `f ${D(0.5 + i * 0.12)}` });
   await card({ name: `link-${i + 1}`, w: W, h: H, mode, title: `${item.label}: ${item.handle}`, body: s });
 }
 
-/* ---------- 9. footer ---------- */
+/* ---------- footer ---------- */
 
 async function footer(mode) {
   const th = theme(mode);
@@ -685,57 +950,48 @@ async function footer(mode) {
   }
   s += text(40 + n * 24 + 10, 107, '100%', { size: 18, fill: th.muted, cls: `f ${D(2.1 + n * 0.045)}` });
   s += text(40, 150, 'Everything up-to-date', { size: 20, fill: th.muted, cls: `f ${D(4.2)}` });
-  await card({ name: 'footer', w: W, h: H, mode, title: 'git push origin main. Everything up-to-date.', body: s });
+  if (config.footerNote) {
+    fit(config.footerNote, 17, W - 80 - textWidth('Everything up-to-date', 20) - 40, 'footer');
+    s += text(W - 40, 150, config.footerNote, { size: 17, fill: th.muted, anchor: 'end', cls: `f ${D(4.4)}` });
+  }
+  await card({ name: 'footer', w: W, h: H, mode, title: `git push origin main. Everything up-to-date. ${config.footerNote ?? ''}`, body: s });
 }
 
 /* ---------- README and preview ---------- */
 
-const pic = (name, alt, width) =>
-  `<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${name}-dark.svg">` +
-  `<img src="profile/cards/${name}-light.svg" width="${width}" alt="${esc(alt)}"></picture>`;
+const pic = (name, width, href) => {
+  const html =
+    `<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${name}-dark.svg">` +
+    `<img src="profile/cards/${name}-light.svg" width="${width}" alt="${esc(titles.get(name))}"></picture>`;
+  return href ? `<a href="${esc(href)}">${html}</a>` : html;
+};
+const row = (...items) => `<p align="center">\n${items.map((i) => `  ${i}`).join('\n')}\n</p>`;
+const pairs = (list) => list.reduce((out, x, i) => (i % 2 ? out : [...out, list.slice(i, i + 2)]), []);
 
-function blocks(data, alts) {
-  return {
-    header: `<p align="center">${pic('header', alts.header, '100%')}</p>`,
-    about: `<p align="center">${pic('about', alts.about, '100%')}</p>`,
-    stack: `<p align="center">${pic('stack', alts.stack, '100%')}</p>`,
-    activity:
-      `<p align="center">\n  ${pic('stats', alts.stats, '49%')}\n  ${pic('languages', alts.languages, '49%')}\n</p>\n` +
-      `<p align="center">${pic('streak', alts.streak, '100%')}</p>`,
-    links:
-      `<p align="center">\n` +
-      config.links.map((l, i) => `  <a href="${esc(l.href)}">${pic(`link-${i + 1}`, `${l.label}: ${l.handle}`, '23%')}</a>`).join('\n') +
-      `\n</p>`,
-    footer: `<p align="center">${pic('footer', alts.footer, '100%')}</p>`
-  };
+function readme() {
+  return [
+    '<!-- Generated by profile/render.mjs from profile/config.json. Edit those, not this file. -->',
+    row(pic('header', '100%')),
+    row(pic('streak', '100%')),
+    row(pic('about', '100%')),
+    row(pic('heading-currently', '100%')),
+    row(...config.currently.map((c, i) => pic(`current-${i + 1}`, '23%', c.href))),
+    row(pic('heading-featured', '100%')),
+    ...pairs(config.featured.map((p, i) => pic(`project-${i + 1}`, '49%', p.href))).map((r) => row(...r)),
+    row(pic('heading-more', '100%')),
+    ...pairs(config.moreProjects.map((p, i) => pic(`more-${i + 1}`, '49%', p.href))).map((r) => row(...r)),
+    row(pic('experience', '100%')),
+    row(pic('stack', '100%')),
+    row(pic('stats', '49%'), pic('languages', '49%')),
+    row(pic('focus', '100%')),
+    row(pic('heading-contact', '100%')),
+    ...[0, 3].map((k) => row(...config.links.slice(k, k + 3).map((l, i) => pic(`link-${k + i + 1}`, '32%', l.href)))),
+    row(pic('footer', '100%'))
+  ].join('\n\n') + '\n';
 }
 
-async function svgTitle(name) {
-  const svg = await readFile(join(CARDS_DIR, `${name}-light.svg`), 'utf8');
-  return unesc(svg.match(/<title[^>]*>([\s\S]*?)<\/title>/)[1]);
-}
-
-async function writeReadme(data) {
-  const alts = {};
-  for (const n of ['header', 'about', 'stack', 'stats', 'languages', 'streak', 'footer']) alts[n] = await svgTitle(n);
-  const b = blocks(data, alts);
-  const file = join(ROOT, 'README.md');
-  let md = await readFile(file, 'utf8');
-  for (const [name, html] of Object.entries(b)) {
-    const re = new RegExp(`(<!-- cards:${name} -->)[\\s\\S]*?(<!-- /cards:${name} -->)`);
-    if (!re.test(md)) {
-      warnings.push(`README.md has no <!-- cards:${name} --> block, so that card is not shown`);
-      continue;
-    }
-    md = md.replace(re, `$1\n${html}\n$2`);
-  }
-  await writeFile(file, md);
-  return b;
-}
-
-async function writePreview(b) {
-  const order = ['header', 'about', 'stack', 'activity', 'links', 'footer'];
-  const html = order.map((k) => b[k]).join('\n').replace(/profile\/cards\//g, '../cards/');
+async function writePreview(md) {
+  const html = md.replace(/profile\/cards\//g, '../cards/').replace(/<!--[\s\S]*?-->/g, '');
   const column = (mode, bg, fg) =>
     `<section style="background:${bg};color:${fg}"><h2>${mode}</h2><div class="readme">` +
     html.replace(/<source[^>]*>/g, '').replace(/-light\.svg/g, `-${mode}.svg`) +
@@ -754,20 +1010,32 @@ h2{max-width:896px;margin:0 auto 12px;font-size:13px;text-transform:uppercase;le
 await mkdir(CARDS_DIR, { recursive: true });
 const data = await loadData();
 const avatar = await avatarLevels();
+const featuredH = Math.max(...config.featured.map((p) => projectLayout(p, 630).height));
+const moreH = Math.max(...config.moreProjects.map((p) => 98 + (wrap(p.description, 17, 630 - 72).length - 1) * 25 + 40));
 for (const mode of ['light', 'dark']) {
   await header(mode, avatar);
+  await streak(mode, data);
   await about(mode);
+  await heading(mode, 'heading-currently', 'Currently');
+  for (const [i, item] of config.currently.entries()) await current(mode, item, i);
+  await heading(mode, 'heading-featured', 'Featured work', config.featuredNote);
+  for (const [i, p] of config.featured.entries()) await project(mode, p, i, featuredH);
+  await heading(mode, 'heading-more', 'More projects');
+  for (const [i, p] of config.moreProjects.entries()) await smallProject(mode, p, i, moreH);
+  await experience(mode);
   await stack(mode);
   await stats(mode, data);
   await languages(mode, data);
-  await streak(mode, data);
+  await focus(mode);
+  await heading(mode, 'heading-contact', 'Get in touch', config.contactNote);
   for (const [i, item] of config.links.entries()) await link(mode, item, i);
   await footer(mode);
 }
 // remove cards that are no longer drawn (for example a link you deleted from config.json)
 for (const f of await readdir(CARDS_DIR)) if (f.endsWith('.svg') && !written.has(f)) await unlink(join(CARDS_DIR, f));
 
-const b = await writeReadme(data);
-await writePreview(b);
+const md = readme();
+await writeFile(join(ROOT, 'README.md'), md);
+await writePreview(md);
 for (const w of [...new Set(warnings)]) console.warn(`render: ${w}`);
-console.log(`render: drew ${written.size} cards${data.sample ? ' with sample data' : ''}, updated README.md and profile/data/preview.html`);
+console.log(`render: drew ${written.size} cards${data.sample ? ' with sample data' : ''}, wrote README.md and profile/data/preview.html`);
