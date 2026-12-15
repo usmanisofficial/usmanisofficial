@@ -1,4 +1,11 @@
-<h1 align="center">Helping Businesses To Grow Through Intelligent Software</h1>
+<!-- cards:header -->
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><img src="profile/cards/header-light.svg" width="100%" alt="Muhammad Usman: Helping businesses grow through intelligent software. Full-stack engineer · CTO &amp; Founder of CodVise. Lahore, Pakistan."></picture></p>
+<!-- /cards:header -->
+
+<!-- cards:about -->
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><img src="profile/cards/about-light.svg" width="100%" alt="About Muhammad Usman, as a git log: feat: building Itr, an ad-free Qur'an player (now); feat: launch Saiyaara Travels booking platform (Apr 2026); feat: found CodVise, a software studio (Oct 2025); feat: join Coduko as a software engineer (Nov 2023); init: start out as a React Native intern (Sep 2023)."></picture></p>
+<!-- /cards:about -->
+
 <br>
 
 <p align="center"><sub><b>CURRENTLY</b></sub></p>
@@ -37,6 +44,7 @@
   <a href="#featured-work"><kbd>&nbsp;Featured work&nbsp;</kbd></a>&nbsp;
   <a href="#experience"><kbd>&nbsp;Experience&nbsp;</kbd></a>&nbsp;
   <a href="#tech-stack"><kbd>&nbsp;Tech stack&nbsp;</kbd></a>&nbsp;
+  <a href="#github-activity"><kbd>&nbsp;Activity&nbsp;</kbd></a>&nbsp;
   <a href="#what-i-focus-on"><kbd>&nbsp;Focus&nbsp;</kbd></a>&nbsp;
   <a href="#get-in-touch"><kbd>&nbsp;Get in touch&nbsp;</kbd></a>
 </p>
@@ -183,11 +191,23 @@
 
 ## Tech stack
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=ts,js,dart,php,py,react,nextjs,flutter,nestjs,nodejs,express,laravel,postgres,prisma,mongodb,redis,docker,aws,cloudflare,firebase&perline=10" alt="TypeScript, JavaScript, Dart, PHP, Python, React, Next.js, Flutter, NestJS, Node.js, Express, Laravel, PostgreSQL, Prisma, MongoDB, Redis, Docker, AWS, Cloudflare, Firebase">
-</p>
+<!-- cards:stack -->
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><img src="profile/cards/stack-light.svg" width="100%" alt="Stack: TypeScript, JavaScript, React, Next.js, React Native, Expo, Flutter, Dart, NestJS, Node.js, PostgreSQL, Prisma, Redis, Meilisearch, Docker, AWS."></picture></p>
+<!-- /cards:stack -->
 
-<p align="center"><sub>Also: React Native & Expo · Meilisearch · BullMQ · Stripe · Socket.IO · Sentry · Vitest · Playwright</sub></p>
+<p align="center"><sub>Also: Cloudflare · Firebase · Laravel · PHP · Python · MongoDB · Express · BullMQ · Stripe · Socket.IO · Sentry · Vitest · Playwright</sub></p>
+
+## GitHub activity
+
+<!-- cards:activity -->
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="GitHub stats: 119 commits, 312 PRs, 3 issues, 6 stars, 9 repos."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Languages: TypeScript 69%, Dart 12%, C++ 7%, CMake 6%, HTML 3%, Other 3%."></picture>
+</p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="Contributions in the past year: 1,905 in total, current streak 9 days, longest streak 17 days."></picture></p>
+<!-- /cards:activity -->
+
+<sub>Counts cover public work only and refresh daily.</sub>
 
 ## What I focus on
 
@@ -222,41 +242,19 @@
 
 <p align="center">Building a product, need an engineering lead, or want to talk shop? I'd like to hear from you.</p>
 
-<table align="center">
-  <tr>
-    <td align="center" width="33%">
-      <a href="mailto:usman@codvise.com"><img src="https://cdn.simpleicons.org/maildotru/1B7CF0" width="26" height="26" alt=""></a><br>
-      <sub><b>CODVISE</b></sub><br>
-      <a href="mailto:usman@codvise.com">usman@codvise.com</a>
-    </td>
-    <td align="center" width="33%">
-      <a href="mailto:usman@saiyaara.pk"><img src="https://cdn.simpleicons.org/maildotru/1B7CF0" width="26" height="26" alt=""></a><br>
-      <sub><b>SAIYAARA TRAVELS</b></sub><br>
-      <a href="mailto:usman@saiyaara.pk">usman@saiyaara.pk</a>
-    </td>
-    <td align="center" width="33%">
-      <a href="mailto:usman@cmpautomate.com"><img src="https://cdn.simpleicons.org/maildotru/1B7CF0" width="26" height="26" alt=""></a><br>
-      <sub><b>CMPAUTOMATE</b></sub><br>
-      <a href="mailto:usman@cmpautomate.com">usman@cmpautomate.com</a>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="33%">
-      <a href="https://codvise.com"><img src="https://cdn.simpleicons.org/googlechrome/1B7CF0" width="26" height="26" alt=""></a><br>
-      <sub><b>WEBSITE</b></sub><br>
-      <a href="https://codvise.com">codvise.com</a>
-    </td>
-    <td align="center" width="33%">
-      <a href="https://linkedin.com/in/usmanisofficial"><img src="https://skillicons.dev/icons?i=linkedin" width="26" height="26" alt=""></a><br>
-      <sub><b>LINKEDIN</b></sub><br>
-      <a href="https://linkedin.com/in/usmanisofficial">in/usmanisofficial</a>
-    </td>
-    <td align="center" width="33%">
-      <a href="https://x.com/usmanisofficial"><img src="https://cdn.simpleicons.org/x/1B7CF0" width="26" height="26" alt=""></a><br>
-      <sub><b>X</b></sub><br>
-      <a href="https://x.com/usmanisofficial">@usmanisofficial</a>
-    </td>
-  </tr>
-</table>
+<!-- cards:links -->
+<p align="center">
+  <a href="mailto:usman@codvise.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-1-dark.svg"><img src="profile/cards/link-1-light.svg" width="23%" alt="Email: usman@codvise.com"></picture></a>
+  <a href="https://linkedin.com/in/usmanisofficial"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-2-dark.svg"><img src="profile/cards/link-2-light.svg" width="23%" alt="LinkedIn: in/usmanisofficial"></picture></a>
+  <a href="https://x.com/usmanisofficial"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-3-dark.svg"><img src="profile/cards/link-3-light.svg" width="23%" alt="X: @usmanisofficial"></picture></a>
+  <a href="https://codvise.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-4-dark.svg"><img src="profile/cards/link-4-light.svg" width="23%" alt="Website: codvise.com"></picture></a>
+</p>
+<!-- /cards:links -->
+
+<p align="center"><sub>Also at <a href="mailto:usman@saiyaara.pk">usman@saiyaara.pk</a> · <a href="mailto:usman@cmpautomate.com">usman@cmpautomate.com</a></sub></p>
 
 <p align="center"><sub>Based in Lahore, Pakistan · working with teams in Australia, the UAE and Albania</sub></p>
+
+<!-- cards:footer -->
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/footer-dark.svg"><img src="profile/cards/footer-light.svg" width="100%" alt="git push origin main. Everything up-to-date."></picture></p>
+<!-- /cards:footer -->

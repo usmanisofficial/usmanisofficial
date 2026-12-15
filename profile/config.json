@@ -1,0 +1,68 @@
+{
+  "username": "usmanisofficial",
+  "headerName": "USMAN",
+  "fullName": "Muhammad Usman",
+  "role": "Helping businesses grow through intelligent software",
+  "subtitle": "Full-stack engineer · CTO & Founder of CodVise",
+  "location": "Lahore, Pakistan",
+
+  "avatar": {
+    "path": "avatar.png",
+    "grid": 64,
+    "ink": "dark",
+    "flipInDark": true
+  },
+
+  "about": [
+    { "message": "feat: building Itr, an ad-free Qur'an player", "date": "now" },
+    { "message": "feat: launch Saiyaara Travels booking platform", "date": "Apr 2026" },
+    { "message": "feat: found CodVise, a software studio", "date": "Oct 2025" },
+    { "message": "feat: join Coduko as a software engineer", "date": "Nov 2023" },
+    { "message": "init: start out as a React Native intern", "date": "Sep 2023" }
+  ],
+
+  "stack": [
+    { "name": "TypeScript", "icon": "typescript" },
+    { "name": "JavaScript", "icon": "javascript" },
+    { "name": "React", "icon": "react" },
+    { "name": "Next.js", "icon": "nextdotjs" },
+    { "name": "React Native", "icon": "react" },
+    { "name": "Expo", "icon": "expo" },
+    { "name": "Flutter", "icon": "flutter" },
+    { "name": "Dart", "icon": "dart" },
+    { "name": "NestJS", "icon": "nestjs" },
+    { "name": "Node.js", "icon": "nodedotjs" },
+    { "name": "PostgreSQL", "icon": "postgresql" },
+    { "name": "Prisma", "icon": "prisma" },
+    { "name": "Redis", "icon": "redis" },
+    { "name": "Meilisearch", "icon": "meilisearch" },
+    { "name": "Docker", "icon": "docker" },
+    { "name": "AWS", "icon": "aws" }
+  ],
+
+  "ignoreLanguages": [],
+
+  "links": [
+    { "label": "Email", "handle": "usman@codvise.com", "href": "mailto:usman@codvise.com", "icon": "email" },
+    { "label": "LinkedIn", "handle": "in/usmanisofficial", "href": "https://linkedin.com/in/usmanisofficial", "icon": "linkedin" },
+    { "label": "X", "handle": "@usmanisofficial", "href": "https://x.com/usmanisofficial", "icon": "x" },
+    { "label": "Website", "handle": "codvise.com", "href": "https://codvise.com", "icon": "website" }
+  ],
+
+  "theme": {
+    "light": {
+      "bg": "#F7FAFF",
+      "border": "#D3E0F1",
+      "text": "#0B1B2E",
+      "muted": "#566A82",
+      "squares": ["#E3ECF7", "#B5D2F9", "#6CA6F4", "#1B7CF0", "#0A4C9E"]
+    },
+    "dark": {
+      "bg": "#0A111C",
+      "border": "#1D2A3C",
+      "text": "#EAF2FC",
+      "muted": "#8D9DB2",
+      "squares": ["#131E2D", "#0F3769", "#1558AE", "#1B7CF0", "#62A8FF"]
+    }
+  }
+}
