@@ -119,9 +119,10 @@ function iconColor(key, th, on) {
 function animationCss(period) {
   const P = `${period}s`;
   return `
-.p,.f,.fl,.dr,.ln,.dim,.sw,.ty{animation-duration:${P};animation-iteration-count:infinite;animation-fill-mode:backwards;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+.p,.f,.o,.fl,.dr,.ln,.dim,.sw,.ty{animation-duration:${P};animation-iteration-count:infinite;animation-fill-mode:backwards;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
 .p{animation-name:pop;transform-box:fill-box;transform-origin:center}
 .f{animation-name:fade;transform-box:fill-box}
+.o{animation-name:show}
 .fl{animation-name:flip;transform-box:fill-box;transform-origin:center}
 .dr{animation-name:drop}
 .ln{animation-name:grow;transform-box:fill-box;transform-origin:top;animation-timing-function:linear}
@@ -129,6 +130,7 @@ function animationCss(period) {
 .sw{animation-name:sweep;animation-timing-function:ease-in-out}
 .ty{animation-name:type}
 @keyframes pop{0%{opacity:0;transform:scale(.25)}3%{opacity:1;transform:scale(1.15)}5%,86%{opacity:1;transform:scale(1)}91%,100%{opacity:0;transform:scale(.25)}}
+@keyframes show{0%{opacity:0}4%,86%{opacity:1}91%,100%{opacity:0}}
 @keyframes fade{0%{opacity:0;transform:translateY(8px)}5%,86%{opacity:1;transform:none}91%,100%{opacity:0;transform:none}}
 @keyframes flip{0%{transform:scaleX(0)}5%,86%{transform:scaleX(1)}91%,100%{transform:scaleX(0)}}
 @keyframes drop{0%{opacity:0;transform:translateY(-150px)}4%{opacity:1;transform:translateY(5px)}5.5%,86%{opacity:1;transform:none}91%,100%{opacity:0;transform:none}}
@@ -248,8 +250,47 @@ const FONT_5X7 = {
   ' ': '00000 00000 00000 00000 00000 00000 00000'
 };
 
+// A cut-out photo (transparent background). The transparency says exactly what is you, so even
+// a white shirt stays in the picture. Local contrast (CLAHE) brings out eyes, brows and beard,
+// and a gamma curve pulls shiny highlights (a forehead, a cheek) back towards the skin tone.
+async function cutoutLevels(file, N, inSubject, lightInk) {
+  const { width } = await sharp(file).metadata();
+  const tile = Math.max(8, Math.round(width / 17.5));
+  // Blend the soft edge of the cut-out onto a neutral grey, not white, so the outline of the
+  // hair doesn't turn into a ring of pale squares.
+  const base = sharp(file).flatten({ background: '#3c3c3c' });
+  const { data } = await base
+    .clone()
+    .greyscale()
+    .clahe({ width: tile, height: tile, maxSlope: config.avatar.contrast ?? 3 })
+    .resize(N, N, { fit: 'cover', kernel: 'lanczos3' })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { data: rgb } = await base.clone().resize(N, N, { fit: 'cover' }).raw().toBuffer({ resolveWithObject: true });
+  // White cloth (a shirt or collar) is bright and colourless; skin, even shiny skin, is warmer.
+  // Only the lower part of the picture counts, so the whites of the eyes stay skin-toned.
+  const cloth = inSubject.map((on, i) => {
+    if (!on || Math.floor(i / N) < N * 0.6) return false;
+    const [r, g, b] = [rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]];
+    const max = Math.max(r, g, b);
+    return max > 190 && (max - Math.min(r, g, b)) / max < 0.12;
+  });
+  const ink = [...data.subarray(0, N * N)].map((v) => (lightInk ? v / 255 : 1 - v / 255));
+  const mine = ink.filter((_, i) => inSubject[i] && !cloth[i]).sort((a, b) => a - b);
+  const lo = mine[Math.floor(mine.length * 0.02)] ?? 0;
+  const hi = mine[Math.floor(mine.length * 0.98)] ?? 1;
+  const gamma = config.avatar.gamma ?? 0.65;
+  return ink.map((v, i) => {
+    if (!inSubject[i]) return 0;
+    if (cloth[i]) return 1;
+    // skin and hair use shades 2-6, so even the shiniest skin never looks like a hole
+    const t = Math.min(1, Math.max(0, (v - lo) / (hi - lo || 1))) ** gamma;
+    return 2 + Math.round(t * 4);
+  });
+}
+
 // The avatar as an N x N grid of ink levels 0-6 (N is avatar.grid in config.json).
-const GRID = Math.max(16, Math.min(80, config.avatar.grid ?? 40));
+const GRID = Math.max(16, Math.min(128, config.avatar.grid ?? 40));
 async function avatarLevels() {
   const N = GRID;
   const file = join(DIR, config.avatar.path);
@@ -263,15 +304,12 @@ async function avatarLevels() {
   }
   const lightInk = config.avatar.ink === 'light';
 
+  if (hasAlpha) return cutoutLevels(file, N, A.map((a) => a >= 0.8), lightInk);
+
   // Which squares are you, and how much ink each one carries (0-1).
   let inSubject;
   let ink;
-  if (hasAlpha) {
-    // A cut-out photo (transparent background): the transparency says exactly what is you,
-    // so even a white shirt stays part of the picture.
-    inSubject = A.map((a) => a >= 0.5);
-    ink = L.map((v) => (lightInk ? v : 1 - v));
-  } else {
+  {
     // A photo on a plain background: the background is whatever most of the border is.
     const border = L.filter((_, i) => i % N === 0 || i % N === N - 1 || i < N || i >= N * (N - 1)).sort((a, b) => a - b);
     const bg = border[Math.floor(border.length / 2)];
@@ -282,7 +320,7 @@ async function avatarLevels() {
     inSubject = ink.map((v) => v >= 0.05);
   }
 
-  // Spread the shades evenly over you (histogram equalisation), so eyes, brows and beard
+  // Spread the shades evenly over the face (histogram equalisation), so eyes, brows and beard
   // stand out from the skin instead of everything landing on one or two shades.
   const sorted = ink.filter((_, i) => inSubject[i]).sort((a, b) => a - b);
   const rank = (v) => {
@@ -296,7 +334,6 @@ async function avatarLevels() {
     return lo / sorted.length;
   };
   const levels = ink.map((v, i) => (inSubject[i] ? Math.min(6, 1 + Math.floor(rank(v) * 6)) : 0));
-  if (hasAlpha) return levels;
   // drop the faint fringe around the outline of a photo without transparency
   return levels.map((lvl, i) => {
     if (lvl !== 1) return lvl;
@@ -320,16 +357,25 @@ async function header(mode, avatar) {
   // the avatar, square by square, rippling in from the top-left corner
   const N = GRID;
   const cell = 340 / N;
-  const sq = r1(cell * 0.8);
-  const round = r1(cell * 0.18);
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const sq = r2(cell * 0.8);
+  const round = r2(cell * 0.18);
   const fx = 44;
   const fy = 40;
+  // Thousands of squares: each one reuses a single square shape (<use>) and takes its shade
+  // from a class, which keeps the file small.
+  s += `<defs><rect id="q" width="${sq}" height="${sq}" rx="${round}"/></defs>`;
+  s += `<style>${th.face.map((c, k) => `.c${k}{fill:${c}}`).join('')}</style>`;
+  // It builds in diagonal bands from the top-left corner: one animation per band, not per
+  // square, so even a large grid stays light for the browser.
+  const bands = Array.from({ length: 2 * N - 1 }, () => '');
   avatar.forEach((lvl, i) => {
     const x = i % N;
     const y = Math.floor(i / N);
     const shade = th.mode === 'dark' && config.avatar.flipInDark && lvl > 0 ? 7 - lvl : lvl;
-    s += `<rect x="${r1(fx + x * cell)}" y="${r1(fy + y * cell)}" width="${sq}" height="${sq}" rx="${round}" fill="${th.face[shade]}" class="p ${D(((x + y) / (2 * N)) * 1.7)}"/>`;
+    bands[x + y] += `<use href="#q" x="${r2(fx + x * cell)}" y="${r2(fy + y * cell)}" class="c${shade}"/>`;
   });
+  bands.forEach((band, d) => (s += `<g class="o ${D((d / (2 * N)) * 1.7)}">${band}</g>`));
 
   // the name in a 5x7 pixel font, on a random contribution graph
   const name = config.headerName.toUpperCase().slice(0, 8);
