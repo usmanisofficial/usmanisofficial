@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="Contributions in the past year: 1,911 in total, current streak 9 days, longest streak 17 days."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="Contributions in the past year: 1,927 in total, current streak 10 days, longest streak 17 days."></picture>
 </p>
 
 <p align="center">
@@ -66,7 +66,7 @@
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="GitHub stats: 122 commits, 4 PRs, 3 issues, 6 stars, 9 repos."></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Languages: TypeScript 60%, JavaScript 14%, Dart 11%, C++ 6%, CMake 5%, Other 4%."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Languages: TypeScript 58%, JavaScript 17%, Dart 10%, C++ 6%, CMake 5%, Other 4%."></picture>
 </p>
 
 <p align="center">
