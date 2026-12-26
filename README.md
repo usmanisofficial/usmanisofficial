@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="Contributions in the past year: 2,122 in total, current streak 19 days, longest streak 19 days."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="Contributions in the past year: 2,151 in total, current streak 20 days, longest streak 20 days."></picture>
 </p>
 
 <p align="center">
